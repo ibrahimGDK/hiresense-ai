@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "HireSense AI — Teknik Mülakat & CV Değerlendirme Simülatörü",
+  title: "HireSense AI — Teknik Mülakat & CV Değerlendirme Uygulaması",
   description:
-    "Google Gemini ve ileri düzey Prompt Engineering teknikleri (Prompt Chaining, Role Prompting, Few-Shot, Structured Output, Mini-RAG Rubrik, Tool Calling) ile çalışan yapay zeka destekli teknik mülakat ve CV analiz platformu.",
+    "Google Gemini API ve Role Prompting, Few-Shot Prompting, Structured Output teknikleriyle geliştirilmiş teknik mülakat ve CV değerlendirme web uygulaması.",
 };
 
 export default function RootLayout({
@@ -14,7 +14,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="tr">
-      <body className="min-h-screen bg-slate-50 font-sans text-slate-900 antialiased selection:bg-indigo-100 selection:text-indigo-900">
+      <body className="min-h-screen bg-slate-50 font-sans text-slate-900 antialiased">
         {children}
       </body>
     </html>
