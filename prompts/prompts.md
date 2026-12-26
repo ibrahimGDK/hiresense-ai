@@ -8,7 +8,7 @@ Projede tüm sistem promptları, Few-Shot kalibrasyon örnekleri ve JSON şemala
 
 1. **Role Prompting:** Modele *"10 yıllık deneyime sahip Kıdemli Teknik Mülakatçı"* ve *"Teknik İşe Alım Uzmanı"* rolleri atanarak genel chatbot yanıtları yerine teknik derinliği olan, nesnel geri bildirimler elde edilmiştir.
 2. **Few-Shot Prompting:** Mülakat değerlendirme promptuna 3 farklı seviyeden somut soru–cevap–puan örneği (`30 Puan / Zayıf`, `65 Puan / Orta`, `90 Puan / Güçlü`) eklenerek puanlama tutarlılığı (kalibrasyon) sağlanmıştır.
-3. **Structured Output (JSON Schema):** Google Gemini API'nin `responseMimeType: "application/json"` ve `responseSchema` özelliği kullanılarak çıktıların her seferinde %100 geçerli JSON formatında ve tanımlı alanlarla (`score`, `level`, `feedback`, `strengths`, `improvements`, `followUpQuestion`) gelmesi garanti altına alınmıştır.
+3. **Structured Output (JSON Schema):** Google Gemini API'nin `responseMimeType: "application/json"` ve `responseSchema` özelliği (`score` ve `matchScore` için `minimum: 0`, `maximum: 100` sınırlarıyla) kullanılarak çıktıların her seferinde %100 geçerli JSON formatında ve tanımlı alanlarla (`score`, `level`, `feedback`, `strengths`, `improvements`, `followUpQuestion`) gelmesi garanti altına alınmıştır.
 
 ---
 

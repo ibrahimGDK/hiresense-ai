@@ -21,7 +21,7 @@ KURALLAR:
 export const CV_ANALYSIS_SCHEMA: Schema = {
   type: Type.OBJECT,
   properties: {
-    matchScore: { type: Type.INTEGER },
+    matchScore: { type: Type.INTEGER, minimum: 0, maximum: 100 },
     summary: { type: Type.STRING },
     matchedSkills: { type: Type.ARRAY, items: { type: Type.STRING } },
     missingSkills: { type: Type.ARRAY, items: { type: Type.STRING } },
@@ -84,7 +84,7 @@ KURALLAR:
 export const EVALUATION_SCHEMA: Schema = {
   type: Type.OBJECT,
   properties: {
-    score: { type: Type.INTEGER },
+    score: { type: Type.INTEGER, minimum: 0, maximum: 100 },
     level: { type: Type.STRING, enum: ["Güçlü", "Orta", "Zayıf"] },
     feedback: { type: Type.STRING },
     strengths: { type: Type.ARRAY, items: { type: Type.STRING } },

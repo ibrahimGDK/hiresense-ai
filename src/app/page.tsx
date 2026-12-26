@@ -303,9 +303,9 @@ export default function HomePage() {
                         Eşleşen Beceriler
                       </div>
                       <div className="mt-2 flex flex-wrap gap-1.5">
-                        {cvResult.matchedSkills.map((s) => (
+                        {cvResult.matchedSkills.map((s, idx) => (
                           <span
-                            key={s}
+                            key={`${s}-${idx}`}
                             className="rounded-full bg-white px-2.5 py-0.5 text-xs font-medium text-emerald-800 shadow-2xs"
                           >
                             {s}
@@ -319,9 +319,9 @@ export default function HomePage() {
                         Eksik Beceriler
                       </div>
                       <div className="mt-2 flex flex-wrap gap-1.5">
-                        {cvResult.missingSkills.map((s) => (
+                        {cvResult.missingSkills.map((s, idx) => (
                           <span
-                            key={s}
+                            key={`${s}-${idx}`}
                             className="rounded-full bg-white px-2.5 py-0.5 text-xs font-medium text-rose-800 shadow-2xs"
                           >
                             {s}
@@ -340,7 +340,11 @@ export default function HomePage() {
                         <button
                           key={i}
                           type="button"
-                          onClick={() => setSelectedQuestion(q)}
+                          onClick={() => {
+                            setSelectedQuestion(q);
+                            setEvalResult(null);
+                            setEvalError(null);
+                          }}
                           className={`block w-full rounded-xl border p-3 text-left text-sm transition ${
                             selectedQuestion === q
                               ? "border-indigo-500 bg-indigo-50 text-indigo-950"
@@ -498,14 +502,23 @@ export default function HomePage() {
               </button>
             </div>
 
-            {/* 4 Test Senaryosu */}
+            {/* 5 Test Senaryosu */}
             <div className="grid gap-3 sm:grid-cols-2">
-              {scenariosData.map((s) => (
+              {scenariosData.map((s, idx) => (
                 <button
                   key={s.id}
                   type="button"
-                  onClick={() => setScenarioId(s.id)}
+                  onClick={() => {
+                    setScenarioId(s.id);
+                    setCompareResult(null);
+                    setCompareError(null);
+                  }}
                   className={`rounded-xl border p-3.5 text-left transition ${
+                    scenariosData.length % 2 === 1 &&
+                    idx === scenariosData.length - 1
+                      ? "sm:col-span-2"
+                      : ""
+                  } ${
                     scenarioId === s.id
                       ? "border-indigo-500 bg-indigo-50"
                       : "border-slate-200 bg-slate-50 hover:bg-white"

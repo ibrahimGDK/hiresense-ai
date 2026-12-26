@@ -4,29 +4,37 @@
     "title": "Senaryo 1: Güçlü Backend Cevabı",
     "expectedRange": "80-95",
     "role": "Backend Developer",
-    "question": "Yüksek yazma (write-heavy) bir sipariş tablosunda neden her kolona ayrı B-Tree index eklemek risklidir?",
-    "answer": "Her ek B-Tree index INSERT ve UPDATE işlemlerinde ağacın güncellenmesi ve ek WAL yazımı nedeniyle yazma hızını düşürür, ayrıca disk ve bellek tüketir. Düşük seçicilikli (örneğin boolean) sütunlarda sorgu planlayıcı zaten indeks kullanmayabilir. Bu yüzden önce EXPLAIN ANALYZE ile darboğazı ölçer, gerekirse erişim desenine uygun composite veya partial index oluştururum."
+    "question": "Bir ORM kullanarak siparişleri ve her siparişin müşteri bilgisini listelerken oluşan N+1 sorgu problemini nasıl tespit eder ve çözersiniz?",
+    "answer": "N+1 problemi, önce 1 ana sorguyla N adet sipariş çekilip ardından lazy loading yüzünden her sipariş için ayrı ayrı müşteri sorgusu atılmasıdır. Bunu tespit etmek için geliştirme ortamında ORM SQL loglarını açar, APM veya query profiler ile tek bir HTTP isteğindeki toplam sorgu sayısını incelerim. Çözüm olarak ilişkiyi JOIN ya da eager loading (örneğin Prisma include / SQL IN batching) ile tek veya iki sorguya indiririm; GraphQL gibi katmanlarda DataLoader ile batching uygular ve büyük listelerde mutlaka pagination eklerim."
   },
   {
     "id": "senaryo-2",
-    "title": "Senaryo 2: Yüzeysel / Ezber Frontend Cevabı",
+    "title": "Senaryo 2: Orta Seviye Backend/API Cevabı",
+    "expectedRange": "55-75",
+    "role": "Backend Developer",
+    "question": "Yüksek trafikli bir REST API'de kötü niyetli veya aşırı istekleri sınırlandırmak için Rate Limiting mekanizmasını nasıl tasarlarsınız?",
+    "answer": "API tarafında bir middleware yazıp kullanıcı ya da IP bazlı istek sayısını belirli bir zaman aralığında takip ederim. Belirlenen limiti aşan isteklere HTTP 429 Too Many Requests hatası dönerim. Birden fazla sunucu varsa ortak bir cache yapısı kullanılabilir."
+  },
+  {
+    "id": "senaryo-3",
+    "title": "Senaryo 3: Yüzeysel / Ezber Frontend Cevabı",
     "expectedRange": "25-45",
     "role": "Frontend Developer",
     "question": "React uygulamalarında gereksiz re-render sorunlarını nasıl teşhis eder ve çözersiniz?",
     "answer": "React zaten Virtual DOM kullandığı için gerçek DOM'dan her zaman çok daha hızlıdır. Tüm bileşenleri React.memo ve useMemo ile sararsak uygulama tamamen sorunsuz ve hızlı çalışır."
   },
   {
-    "id": "senaryo-3",
-    "title": "Senaryo 3: Kısmen Doğru / Güvenlik Kavram Yanılgısı",
-    "expectedRange": "45-65",
+    "id": "senaryo-4",
+    "title": "Senaryo 4: Kritik Güvenlik Kavram Yanılgısı",
+    "expectedRange": "10-30",
     "role": "Full-Stack Developer",
     "question": "JWT ile kimlik doğrulama yaparken token güvenliğini nasıl sağlarsınız ve payload içine neler koyarsınız?",
     "answer": "Kullanıcı giriş yaptığında backend'de JWT üretip tarayıcıda localStorage içine kaydederim ve Authorization header ile gönderirim. JWT zaten şifreli olduğu için payload içine kullanıcının emaili, rolü ve TC kimlik numarasını koymakta bir sakınca yoktur."
   },
   {
-    "id": "senaryo-4",
-    "title": "Senaryo 4: Alan Dışı / Uyumsuz Cevap",
-    "expectedRange": "15-35",
+    "id": "senaryo-5",
+    "title": "Senaryo 5: Alan Dışı / Uyumsuz Cevap",
+    "expectedRange": "10-30",
     "role": "Backend Developer",
     "question": "Bir ödeme API'sinde aynı isteğin ağ hatası yüzünden iki kez işlenmesini (çift çekim) nasıl engellersiniz?",
     "answer": "Kullanıcı ödeme butonuna bastıktan sonra CSS ile butonu devre dışı bırakırım. Tarayıcıda ikinci tıklamayı engelleyince sunucuda çift işlem olma ihtimali kalmaz."

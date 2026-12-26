@@ -19,7 +19,7 @@ Google Gemini API (`gemini-3.5-flash-lite`) ve temel Prompt Engineering teknikle
 
 1. **CV & İş İlanı Uyum Analizi (`/api/analyze-cv`):** İş ilanı ile CV metnini karşılaştırır; 0–100 uyum skoru, eşleşen/eksik beceriler ve adaya özel 3 teknik mülakat sorusu üretir.
 2. **Mülakat Cevabı Değerlendirme (`/api/evaluate`):** Adayın cevabını 0–100 arasında puanlar, seviye (`Güçlü` / `Orta` / `Zayıf`), güçlü yönler, geliştirilecek noktalar ve bir takip sorusu üretir.
-3. **Eski vs İyileştirilmiş Prompt Karşılaştırması (`/api/compare`):** 4 hazır test senaryosu üzerinde *Zero-Shot (eski)* ile *Role + Few-Shot + Structured Output (iyileştirilmiş)* çıktılarını canlı olarak yan yana karşılaştırır.
+3. **Eski vs İyileştirilmiş Prompt Karşılaştırması (`/api/compare`):** 5 hazır test senaryosu üzerinde *Zero-Shot (eski)* ile *Role + Few-Shot + Structured Output (iyileştirilmiş)* çıktılarını canlı olarak yan yana karşılaştırır.
 
 ---
 
@@ -62,9 +62,9 @@ Tarayıcıda `http://localhost:3000` adresini açın.
 │   └── prompts.md              # Tüm sistem promptları ve teknik açıklamaları
 ├── docs/
 │   ├── PROJECT_REPORT.md       # Dönem projesi raporu
-│   └── TEST_RESULTS.md         # 4 senaryo canlı Gemini test & karşılaştırma sonuçları
+│   └── TEST_RESULTS.md         # 5 mülakat + 2 CV canlı Gemini test & karşılaştırma sonuçları
 ├── tests/
-│   └── scenarios.json          # 4 teknik mülakat test senaryosu
+│   └── scenarios.json          # 5 farklı seviyede teknik mülakat test senaryosu
 └── src/
     ├── lib/
     │   ├── gemini.ts           # Google Gemini API istemcisi
