@@ -3,8 +3,7 @@
 
 | Proje Bilgisi | Detay |
 | :--- | :--- |
-| **Öğrenci Adı Soyadı** | İbrahim Ercan Gedik |
-| **Öğrenci Numarası** | *(Teslim öncesi öğrenci numaranızı buraya ekleyebilirsiniz)* |
+| **Grup Üyeleri** | İbrahim Ercan Gedik • Esma Hacıhasanoğlu (`1306230007`) |
 | **Ders / Dönem** | Büyük Dil Modelleri ve Prompt Engineering — Dönem Projesi (2026) |
 | **Tematik Alan** | İnsan Kaynakları (HR Tech) |
 | **Seçilen LLM** | Google Gemini (`gemini-3.5-flash-lite`, yedek: `gemini-3-flash-preview`) |

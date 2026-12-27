@@ -1,5 +1,7 @@
 # HireSense AI — Teknik Mülakat & CV Değerlendirme Uygulaması
 
+**Grup Üyeleri:** İbrahim Ercan Gedik • Esma Hacıhasanoğlu (`1306230007`)
+
 Google Gemini API (`gemini-3.5-flash-lite`) ve temel Prompt Engineering teknikleri (**Role Prompting**, **Few-Shot Prompting**, **Structured Output**) kullanılarak geliştirilmiş, yapay zeka destekli CV analizi ve teknik mülakat değerlendirme web uygulamasıdır.
 
 ---
