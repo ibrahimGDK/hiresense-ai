@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { callGemini } from "@/lib/gemini";
+import { formatUntrustedInput } from "@/lib/prompt-input";
 import {
   EVALUATION_SCHEMA,
   IMPROVED_EVALUATION_SYSTEM_PROMPT,
@@ -19,7 +20,10 @@ export async function POST(request: Request) {
       );
     }
 
-    const userPrompt = `MÜLAKAT SORUSU:\n${question}\n\nADAYIN CEVABI:\n${answer}`;
+    const userPrompt = formatUntrustedInput("MÜLAKAT DEĞERLENDİRMESİ", {
+      question,
+      answer,
+    });
 
     const { text, model } = await callGemini(userPrompt, {
       systemInstruction: IMPROVED_EVALUATION_SYSTEM_PROMPT,

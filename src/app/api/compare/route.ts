@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { callGemini } from "@/lib/gemini";
+import { callGemini, PRIMARY_MODEL } from "@/lib/gemini";
+import { formatUntrustedInput } from "@/lib/prompt-input";
 import {
   EVALUATION_SCHEMA,
   IMPROVED_EVALUATION_SYSTEM_PROMPT,
@@ -20,30 +21,48 @@ export async function POST(request: Request) {
       );
     }
 
-    const userPrompt = `MÜLAKAT SORUSU:\n${question}\n\nADAYIN CEVABI:\n${answer}`;
+    const userPrompt = formatUntrustedInput("MÜLAKAT DEĞERLENDİRMESİ", {
+      question,
+      answer,
+    });
 
-    const tOld = Date.now();
-    const oldPromise = callGemini(userPrompt, {
-      systemInstruction: OLD_EVALUATION_SYSTEM_PROMPT,
-      temperature: 0.8,
-    }).then((res) => ({ ...res, latencyMs: Date.now() - tOld }));
+    const runPair = (model?: string) => {
+      const tOld = Date.now();
+      const oldPromise = callGemini(
+          userPrompt,
+          {
+            systemInstruction: OLD_EVALUATION_SYSTEM_PROMPT,
+            temperature: 0.8,
+          },
+          model
+        ).then((result) => ({ ...result, latencyMs: Date.now() - tOld }));
+      const tNew = Date.now();
+      const improvedPromise = callGemini(
+          userPrompt,
+          {
+            systemInstruction: IMPROVED_EVALUATION_SYSTEM_PROMPT,
+            responseMimeType: "application/json",
+            responseSchema: EVALUATION_SCHEMA,
+            temperature: 0.2,
+          },
+          model
+        ).then((result) => ({ ...result, latencyMs: Date.now() - tNew }));
+      return Promise.all([oldPromise, improvedPromise]);
+    };
 
-    const tNew = Date.now();
-    const newPromise = callGemini(userPrompt, {
-      systemInstruction: IMPROVED_EVALUATION_SYSTEM_PROMPT,
-      responseMimeType: "application/json",
-      responseSchema: EVALUATION_SCHEMA,
-      temperature: 0.2,
-    }).then((res) => ({
-      ...res,
-      parsed: JSON.parse(res.text),
-      latencyMs: Date.now() - tNew,
-    }));
-
-    const [oldResult, improvedResult] = await Promise.all([
-      oldPromise,
-      newPromise,
-    ]);
+    let pair: Awaited<ReturnType<typeof runPair>>;
+    try {
+      pair = await runPair(PRIMARY_MODEL);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      if (!/503|UNAVAILABLE|high demand|overloaded/i.test(message)) throw err;
+      pair = await runPair("gemini-3-flash-preview");
+    }
+    const [oldResult, improvedResponse] = pair;
+    const improvedResult = {
+      ...improvedResponse,
+      parsed: JSON.parse(improvedResponse.text),
+    };
 
     return NextResponse.json({
       oldPrompt: {

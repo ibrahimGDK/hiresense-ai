@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { callGemini } from "@/lib/gemini";
+import { formatUntrustedInput } from "@/lib/prompt-input";
 import {
   CV_ANALYSIS_SCHEMA,
   CV_ANALYSIS_SYSTEM_PROMPT,
@@ -19,7 +20,10 @@ export async function POST(request: Request) {
       );
     }
 
-    const userPrompt = `İŞ İLANI:\n${jobDescription}\n\nADAY CV'Sİ:\n${cvText}`;
+    const userPrompt = formatUntrustedInput("CV UYUM ANALİZİ", {
+      jobDescription,
+      cvText,
+    });
 
     const { text, model } = await callGemini(userPrompt, {
       systemInstruction: CV_ANALYSIS_SYSTEM_PROMPT,

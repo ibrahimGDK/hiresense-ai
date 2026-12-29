@@ -21,17 +21,25 @@ type GenerateConfig = Parameters<
  * Gemini API çağrısı yapar. Ana modelde geçici yoğunluk (503) olursa
  * otomatik olarak yedek modele geçer.
  */
-export async function callGemini(contents: string, config?: GenerateConfig) {
+export async function callGemini(
+  contents: string,
+  config?: GenerateConfig,
+  pinnedModel?: string
+) {
   const ai = getGeminiClient();
 
   try {
     const response = await ai.models.generateContent({
-      model: PRIMARY_MODEL,
+      model: pinnedModel ?? PRIMARY_MODEL,
       contents,
       config,
     });
-    return { text: response.text?.trim() || "", model: PRIMARY_MODEL };
+    return {
+      text: response.text?.trim() || "",
+      model: pinnedModel ?? PRIMARY_MODEL,
+    };
   } catch (err) {
+    if (pinnedModel) throw err;
     const message = err instanceof Error ? err.message : String(err);
     if (/503|UNAVAILABLE|high demand|overloaded/i.test(message)) {
       const response = await ai.models.generateContent({
