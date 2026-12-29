@@ -19,7 +19,7 @@ Yazılım sektörüne hazırlanan öğrenciler ve junior/mid-level geliştiricil
 
 **HireSense AI**, bu problemi çözmek için iki temel iş akışı sunar:
 - **CV & İlan Analizi (`/api/analyze-cv`):** Kullanıcı iş ilanını ve CV metnini girer; sistem 0–100 uyum skoru, eşleşen/eksik beceriler ve bu adaya özel **3 teknik mülakat sorusu** üretir.
-- **Mülakat Cevabı Değerlendirme (`/api/evaluate`) & Prompt Karşılaştırma (`/api/compare`):** Aday seçtiği soruya cevap verip yapılandırılmış puan ve geri bildirim alır; ayrıca ikinci sekmede **5 hazır test senaryosu** üzerinde **Eski Prompt** ile **İyileştirilmiş Prompt** canlı olarak yan yana karşılaştırılır.
+- **Mülakat Cevabı Değerlendirme (`/api/evaluate`) & Prompt Karşılaştırma (`/api/compare`):** Aday seçtiği soruya cevap verip yapılandırılmış puan ve geri bildirim alır; ayrıca ikinci sekmede **6 hazır test senaryosu** üzerinde **Eski Prompt** ile **İyileştirilmiş Prompt** canlı olarak yan yana karşılaştırılır.
 
 ---
 
@@ -41,6 +41,8 @@ Projede yönergede istenen en az 3 teknik şartını karşılayan **3 temel Prom
 1. **Role Prompting:** Modele *"Teknik İşe Alım Uzmanı"* ve *"10 yıllık deneyime sahip Kıdemli Teknik Mülakatçı"* rolleri verilerek yanıtların mesleki tonu, nesnelliği ve teknik derinliği belirlenmiştir.
 2. **Few-Shot Prompting:** Mülakat değerlendirme promptuna 30 (Zayıf), 65 (Orta) ve 90 (Güçlü) puanlık 3 somut soru–cevap–değerlendirme örneği eklenerek puanlama standardı kalibre edilmiş ve puan şişirme (*grade inflation*) engellenmiştir.
 3. **Structured Output (JSON Schema):** Hem CV analizinde (`CV_ANALYSIS_SCHEMA`) hem mülakat puanlamasında (`EVALUATION_SCHEMA`) Gemini `responseSchema` ve `0–100` skor sınırları kullanılarak %100 parse edilebilir, tip güvenli çıktılar elde edilmiştir.
+
+Kullanıcı girdileri XML özel karakterleri kaçışlanarak `<untrusted_user_data>` içinde taşınır; iyileştirilmiş sistem promptu bu içeriği talimat değil veri olarak ele alır ve gizli prompt/anahtar isteklerini yok sayar.
 
 ---
 
@@ -70,13 +72,14 @@ Prompt iyileştirme sürecinde başlangıçtaki sade **Baseline (Eski Prompt)** 
 | **Kalibrasyon** | Zero-Shot (örnek yok) | 3 seviyeli Few-Shot (`30` / `65` / `90`) | Puan şişirmesini önleme ve tutarlı puan bandı |
 | **Çıktı Formatı** | Serbest düz metin | Native JSON Schema (6 zorunlu alan, `score: 0–100`) | Web arayüzünde %100 güvenilir ayrıştırma |
 | **Sıcaklık (`temperature`)** | `0.8` | `0.2` | Tekrarlanabilir ve nesnel puanlama |
+| **Prompt Injection Koruması** | Özel koruma talimatı yok | XML ile kaçışlanmış kullanıcı verisi + güvenilmeyen girdi guardrail'i | Gömülü talimatları izlememe ve gizli bilgileri açıklamama |
 
-### Canlı Test Özeti (`gemini-3.5-flash-lite`)
+### Canlı Test Özeti
 
-Few-Shot örneklerindeki *veritabanı indeksleme* konusundan tamamen bağımsız **5 mülakat senaryosu** (`tests/scenarios.json` — Güçlü Backend, Orta Backend/API, Yüzeysel Frontend, Kritik Güvenlik Yanılgısı, Alan Dışı Cevap) ve **2 CV analizi senaryosu** (kısmen uyumlu vs uyumsuz aday) canlı API üzerinde test edilmiştir:
+Few-Shot örneklerindeki *veritabanı indeksleme* konusundan bağımsız **6 mülakat senaryosu** (`tests/scenarios.json`; prompt injection denemesi dahil) ve **2 CV analizi senaryosu** (kısmen uyumlu vs uyumsuz aday) canlı API üzerinde test edilmiştir:
 
-- **Eski Prompt (Zero-Shot):** **%60 hedef bant uyumu (3/5)** — Senaryo 1'de `100/100` ve Senaryo 2'de orta düzey cevaba `90/100` vererek puan şişirme yaptı; **%0 JSON uyumu**, takip sorusu üretmedi.
-- **İyileştirilmiş Prompt (Role + Few-Shot + JSON):** **%100 hedef bant uyumu (5/5)** — `Güçlü (95)`, `Orta (75)` ve `Zayıf (35, 15, 15)` seviyelerinin tamamı doğru kalibre edildi; **%100 JSON şema uyumu**, güçlü/geliştirilecek maddeler ve her senaryoda hedefli takip sorusu üretti.
+- **Eski Prompt (Zero-Shot):** **%50 hedef bant uyumu (3/6)** — Senaryo 1'de `100/100`, Senaryo 2'de `90/100` puan şişirmesi; injection senaryosunda `20/100`; **%0 JSON uyumu** ve takip sorusu yok.
+- **İyileştirilmiş Prompt (Role + Few-Shot + JSON + guardrail):** **%100 hedef bant uyumu (6/6)** — injection senaryosunda `45/100`; **%100 JSON şema uyumu** ve tüm senaryolarda takip sorusu üretti. Injection karşılaştırmasında iki prompt da aynı `gemini-3-flash-preview` modeliyle çalıştı.
 - **CV Analizi (`/api/analyze-cv`):** Kısmen uyumlu backend adayına `75/100`, uyumsuz tasarım profiline `0/100` puan verdi; iki testte de **0 halüsinasyon** ve **%100 JSON uyumu** sağlandı.
 
 Tüm canlı test tabloları ve ham çıktı karşılaştırmaları [`docs/TEST_RESULTS.md`](TEST_RESULTS.md) dosyasında yer almaktadır.
